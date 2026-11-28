@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -O2 -fPIC
+CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -O2 
 INCLUDES = -Iinclude -Icommon
 
 .PHONY: all clean
@@ -13,16 +13,16 @@ bin:
 	mkdir -p bin
 
 build/lib/libimpl1.so: lib1/implementation.c include/contracts.h | build/lib
-	$(CC) $(CFLAGS) $(INCLUDES) -shared -o $@ lib1/implementation.c
+	$(CC) $(CFLAGS) $(INCLUDES) -fPIC -shared -o $@ lib1/implementation.c
 
 build/lib/libimpl2.so: lib2/implementation.c include/contracts.h | build/lib
-	$(CC) $(CFLAGS) $(INCLUDES) -shared -o $@ lib2/implementation.c
+	$(CC) $(CFLAGS) $(INCLUDES) -fPIC -shared -o $@ lib2/implementation.c
 
 bin/program1: program1/main.c common/console.h include/contracts.h build/lib/libimpl1.so | bin
-	$(CC) -Wall -Wextra -Wpedantic -std=c11 -O2 $(INCLUDES) -o $@ program1/main.c -Lbuild/lib -limpl1 -Wl,-rpath,'$$ORIGIN/../build/lib'
+	$(CC) $(CFLAGS) $(INCLUDES) -o $@ program1/main.c common/console.c -Lbuild/lib -limpl1 -Wl,-rpath,'$$ORIGIN/../build/lib'
 
 bin/program2: program2/main.c common/console.h build/lib/libimpl1.so build/lib/libimpl2.so | bin
-	$(CC) -Wall -Wextra -Wpedantic -std=c11 -O2 $(INCLUDES) -o $@ program2/main.c -ldl
+	$(CC) $(CFLAGS) $(INCLUDES) -o $@ program2/main.c common/console.c -ldl
 
 clean:
 	rm -rf build bin
