@@ -73,24 +73,35 @@ static size_t elapsed_ns(struct timespec start, struct timespec finish)
 
 static void print_result(const char *name, BenchResult result)
 {
+    console_write("Алгоритм: ");
     console_write(name);
-    console_write(", ");
+
+    console_write("\nколичество блоков: ");
     console_write_size(BLOCK_COUNT);
-    console_write(", ");
+
+    console_write("\nвремя выделения памяти (нс): ");
     console_write_size(result.alloc_ns);
-    console_write(", ");
+
+    console_write("\nвремя освобождения памяти (нс): ");
     console_write_size(result.free_ns);
-    console_write(", ");
+
+    console_write("\nколичество успешных выделений: ");
     console_write_size(result.successful_allocations);
-    console_write(", ");
+
+    console_write("\nсуммарный запрошенный размер (байт): ");
     console_write_size(result.requested_bytes);
-    console_write(", ");
+
+    console_write("\nсуммарный зарезервированный размер (байт): ");
     console_write_size(result.reserved_bytes);
-    console_write(", ");
+
+    console_write("\nиспользование памяти (%): ");
     print_percent(result.requested_bytes, ARENA_SIZE);
-    console_write(", ");
-    print_percent(result.reserved_bytes - result.requested_bytes, result.reserved_bytes);
-    console_write("\n");
+
+    console_write("\nвнутренние потери памяти (%): ");
+    print_percent(result.reserved_bytes - result.requested_bytes,
+                  result.reserved_bytes);
+
+    console_write("\n\n");
 }
 
 static BenchResult benchmark_linear(void)
